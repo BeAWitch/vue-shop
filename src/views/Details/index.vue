@@ -3,6 +3,9 @@ import { getDetailAPI } from '@/apis/detail.js'
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import DetailHot from './components/DetailHot.vue'
+import 'element-plus/theme-chalk/el-message.css'
+import { ElMessage } from 'element-plus'
+import { useCartStore } from '@/stores/cartStore'
 
 const goods = ref({})
 const route = useRoute()
@@ -15,8 +18,35 @@ onMounted(() => getDetail())
 
 let skuObj = {}
 const skuChange = (sku) => {
-  console.log("sku:", sku)
+  // console.log("sku:", sku)
   skuObj = sku
+}
+
+// 购物车相关操作
+const count = ref(1)
+const countChange = (count) => {
+  console.log(count)
+}
+
+// 加入购物车
+const cartStore = useCartStore()
+const addCart = () => {
+  // 选择了规格
+  if (skuObj.skuId) {
+    cartStore.addCart({
+      id: goods.value.id,
+      name: goods.value.name,
+      picture: goods.value.mainPictures[0],
+      price: goods.value.price,
+      count: count.value,
+      skuId: skuObj.skuId,
+      attrsText: skuObj.specsText, // 商品规格文本
+      selected: true // 商品是否选中
+    })
+  } else {
+    // 没选择规格
+    ElMessage.warning('请选择规格')
+  }
 }
 </script>
 
@@ -27,9 +57,9 @@ const skuChange = (sku) => {
         <el-breadcrumb separator=">">
           <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
           <!-- 
-            错误原因：goods 一开始{}  {}.categories -> undefined  -> undefined[1]
+            错误原因：goods一开始{}  {}.categories -> undefined  -> undefined[1]
             1. 可选链的语法?. 
-            2. v-if 手动控制渲染时机 保证只有数据存在才渲染
+            2. v-if手动控制渲染时机 保证只有数据存在才渲染
            -->
           <el-breadcrumb-item :to="{ path: `/category/${goods.categories[1].id}` }">{{ goods.categories[1].name }}
           </el-breadcrumb-item>
@@ -97,10 +127,10 @@ const skuChange = (sku) => {
               <!-- sku组件 -->
               <XtxSku :goods="goods" @change="skuChange" />
               <!-- 数据组件 -->
-
+              <el-input-number v-model="count" @change="countChange" />
               <!-- 按钮组件 -->
               <div>
-                <el-button size="large" class="btn">
+                <el-button size="large" class="btn" @click="addCart">
                   加入购物车
                 </el-button>
               </div>
@@ -127,7 +157,7 @@ const skuChange = (sku) => {
                 </div>
               </div>
             </div>
-            <!-- 24 热榜 + 专题推荐 -->
+            <!-- 24热榜+专题推荐 -->
             <div class="goods-aside">
               <DetailHot :hotType="1" />
               <DetailHot :hotType="2" />
@@ -378,4 +408,4 @@ const skuChange = (sku) => {
 .bread-container {
   padding: 25px 0;
 }
-</style>@/stores/cartStore
+</style>
